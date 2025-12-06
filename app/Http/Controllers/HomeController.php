@@ -7,32 +7,50 @@ use App\Models\Recurso;
 
 class HomeController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->middleware('auth');
+        // El home es público
+        $this->middleware('auth')->except(['home']);
     }
 
     /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
+     * Página principal (pública)
      */
-   public function index(Request $request)
-{
-    $query = Recurso::with(['autor', 'editorial', 'tipo']);
-
-    if ($request->filled('buscar')) {
-        $query->where('titulo', 'like', '%' . $request->buscar . '%');
+    public function home(Request $request)
+    {
+        return $this->buscarRecursos($request);
     }
 
-    $recursos = $query->paginate(9);
+    /**
+     * Dashboard para usuarios autenticados (misma lógica)
+     */
+    public function index(Request $request)
+    {
+        return $this->buscarRecursos($request);
+    }
 
-    return view('home', compact('recursos'));
-}
+    /**
+     * MÉTODO UNIFICADO → realiza toda la búsqueda y paginación
+     */
+    private function buscarRecursos(Request $request)
+    {
+        $query = Recurso::with(['autor', 'editorial', 'tipo']);
 
+        if ($request->filled('buscar')) {
+            $buscar = $request->buscar;
+
+            $query->where('titulo', 'LIKE', "%$buscar%")
+                ->orWhereHas('autor', fn($q) => 
+                    $q->where('nombre', 'LIKE', "%$buscar%"))
+                ->orWhereHas('editorial', fn($q) => 
+                    $q->where('nombre', 'LIKE', "%$buscar%"))
+                ->orWhereHas('tipo', fn($q) => 
+                    $q->where('nombre', 'LIKE', "%$buscar%"));
+        }
+
+        // 🔥 SIEMPRE PAGINACIÓN — NUNCA COLLECTION
+        $recursos = $query->paginate(9)->withQueryString();
+
+        return view('home', compact('recursos'));
+    }
 }

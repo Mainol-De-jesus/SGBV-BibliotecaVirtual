@@ -17,6 +17,9 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('tipo_usuario', ['estudiante', 'docente'])->nullable();
+            $table->foreignId('estudiante_id')->nullable()->constrained('estudiantes')->nullOnDelete();
+            $table->foreignId('docente_id')->nullable()->constrained('docentes')->nullOnDelete();
             $table->rememberToken();
             $table->timestamps();
         });

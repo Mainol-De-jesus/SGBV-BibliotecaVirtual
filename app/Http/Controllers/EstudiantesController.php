@@ -2,64 +2,86 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\estudiantes;
+use App\Models\Estudiante;
 use Illuminate\Http\Request;
 
 class EstudiantesController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Mostrar listado de estudiantes
      */
     public function index()
     {
-        //
+        $estudiantes = Estudiante::orderBy('id', 'DESC')->paginate(10);
+
+        return view('admin.estudiantes.index', compact('estudiantes'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Formulario de creación
      */
     public function create()
     {
-        //
+        return view('admin.estudiantes.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Guardar estudiante
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'nombre' => 'required|string|max:255',
+            'cedula' => 'required|string|max:20|unique:estudiantes',
+            'matricula' => 'required|string|max:50|unique:estudiantes',
+            'telefono' => 'required|string|max:20',
+            'direccion' => 'required|string',
+        ]);
+
+        Estudiante::create($request->all());
+
+        return redirect()
+            ->route('admin.estudiantes.index')
+            ->with('success', 'Estudiante registrado correctamente.');
     }
 
     /**
-     * Display the specified resource.
+     * Formulario de edición
      */
-    public function show(estudiantes $estudiantes)
+    public function edit(Estudiante $estudiante)
     {
-        //
+        return view('admin.estudiantes.edit', compact('estudiante'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Actualizar estudiante
      */
-    public function edit(estudiantes $estudiantes)
+    public function update(Request $request, Estudiante $estudiante)
     {
-        //
+        $request->validate([
+            'nombre' => 'required|string|max:255',
+            'cedula' => 'required|string|max:20|unique:estudiantes,cedula,' . $estudiante->id,
+            'matricula' => 'required|string|max:50|unique:estudiantes,matricula,' . $estudiante->id,
+            'telefono' => 'required|string|max:20',
+            'direccion' => 'required|string',
+        ]);
+
+        $estudiante->update($request->all());
+
+        return redirect()
+            ->route('admin.estudiantes.index')
+            ->with('success', 'Estudiante actualizado correctamente.');
     }
 
     /**
-     * Update the specified resource in storage.
+     * Eliminar estudiante
      */
-    public function update(Request $request, estudiantes $estudiantes)
+    public function destroy(Estudiante $estudiante)
     {
-        //
-    }
+        $estudiante->delete();
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(estudiantes $estudiantes)
-    {
-        //
+        return redirect()
+            ->route('admin.estudiantes.index')
+            ->with('success', 'Estudiante eliminado correctamente.');
     }
 }

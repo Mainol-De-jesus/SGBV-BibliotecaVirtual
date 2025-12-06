@@ -4,69 +4,127 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Foundation\Auth\RegistersUsers;
+use App\Models\Estudiante;
+use App\Models\Docente;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
+
 
 class RegisterController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Register Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users as well as their
-    | validation and creation. By default this controller uses a trait to
-    | provide this functionality without requiring any additional code.
-    |
-    */
-
-    use RegistersUsers;
-
     /**
-     * Where to redirect users after registration.
-     *
-     * @var string
+     * Mostrar formulario de registro.
      */
-    protected $redirectTo = '/home';
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
+    public function showRegistrationForm()
     {
-        $this->middleware('guest');
+        return view('auth.register');
     }
 
     /**
-     * Get a validator for an incoming registration request.
-     *
-     * @param  array  $data
-     * @return \Illuminate\Contracts\Validation\Validator
+     * Registrar usuario.
      */
-    protected function validator(array $data)
+    public function register(Request $request)
     {
-        return Validator::make($data, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
-    }
+        // VALIDACIÓN FLEXIBLE SEGÚN TIPO DE USUARIO
+        $validator = Validator::make($request->all(), [
+            'name'            => 'required|string|max:255',
+            'email'           => 'required|email|max:255|unique:users,email',
+            'password'        => 'required|string|min:6|confirmed',
+            'tipo_usuario'    => 'required|in:estudiante,docente',
 
-    /**
-     * Create a new user instance after a valid registration.
-     *
-     * @param  array  $data
-     * @return \App\Models\User
-     */
-    protected function create(array $data)
-    {
-        return User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
+            // Estudiante
+            'cedula'          => 'nullable|string|max:20|required_if:tipo_usuario,estudiante',
+            'matricula'       => 'nullable|string|max:20|required_if:tipo_usuario,estudiante',
+
+            // Docente
+            'codigo_maestro'  => 'nullable|string|max:20|required_if:tipo_usuario,docente',
+
+        ], [
+            'tipo_usuario.required'       => 'Debe seleccionar un tipo de usuario.',
+            'cedula.required_if'          => 'Debe ingresar la cédula del estudiante.',
+            'matricula.required_if'       => 'Debe ingresar la matrícula del estudiante.',
+            'codigo_maestro.required_if'  => 'Debe ingresar el código del docente.',
         ]);
+
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
+
+        // --------------------------------------------
+        //  PROCESAR SEGÚN TIPO DE USUARIO
+        // --------------------------------------------
+
+        $estudianteId = null;
+        $docenteId = null;
+
+        /**
+         * 👉 SI ES ESTUDIANTE
+         */
+        if ($request->tipo_usuario === 'estudiante') {
+
+            $estudiante = Estudiante::where('cedula', $request->cedula)
+                ->where('matricula', $request->matricula)
+                ->first();
+
+            if (!$estudiante) {
+                throw ValidationException::withMessages([
+                    'cedula' => 'Los datos no coinciden con ningún estudiante registrado.',
+                ]);
+            }
+
+            $estudianteId = $estudiante->id;
+        }
+
+        /**
+         * 👉 SI ES DOCENTE
+         */
+        if ($request->tipo_usuario === 'docente') {
+
+            $docente = Docente::where('codigo_maestro', $request->codigo_maestro)->first();
+
+            if (!$docente) {
+                throw ValidationException::withMessages([
+                    'codigo_maestro' => 'El código de maestro no existe.',
+                ]);
+            }
+
+            $docenteId = $docente->id;
+        }
+
+       // --------------------------------------------
+//       CREAR USUARIO
+// --------------------------------------------
+
+$user = User::create([
+    'name'          => $request->name,
+    'email'         => $request->email,
+    'password'      => Hash::make($request->password),
+    'tipo_usuario'  => $request->tipo_usuario,
+    'estudiante_id' => $estudianteId,
+    'docente_id'    => $docenteId,
+    'remember_token' => Str::random(60),
+]);
+
+// -------------------------------------------------
+// ASIGNAR ROL AUTOMÁTICO SEGÚN TIPO DE USUARIO
+// -------------------------------------------------
+if ($request->tipo_usuario === 'estudiante') {
+    $user->assignRole('Estudiante');
+}
+
+if ($request->tipo_usuario === 'docente') {
+    $user->assignRole('Docente');
+}
+
+// Autenticación automática
+auth()->login($user);
+
+return redirect()->route('home')->with('success', 'Registro completado correctamente.');
+
     }
 }

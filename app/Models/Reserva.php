@@ -19,8 +19,15 @@ class Reserva extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function recurso()
-    {
-        return $this->belongsTo(Recurso::class);
-    }
+
+    public function usuario()
+{
+    return $this->belongsTo(User::class, 'user_id');
+}
+
+public function recurso()
+{
+    return $this->belongsTo(Recurso::class, 'recurso_id');
+}
+
 }

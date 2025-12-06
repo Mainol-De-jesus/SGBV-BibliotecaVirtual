@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\historial_prestamos_users;
+use App\Models\HistorialPrestamoUser;
 use Illuminate\Http\Request;
+
 
 class HistorialPrestamosUsersController extends Controller
 {
@@ -13,6 +14,11 @@ class HistorialPrestamosUsersController extends Controller
     public function index()
     {
         //
+         $prestamos = HistorialPrestamoUser::where('user_id', auth()->id())
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    return view('prestamos.index', compact('prestamos'));
     }
 
     /**
@@ -34,7 +40,7 @@ class HistorialPrestamosUsersController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(historial_prestamos_users $historial_prestamos_users)
+    public function show(HistorialPrestamoUser $historial_prestamos_users)
     {
         //
     }
@@ -42,7 +48,7 @@ class HistorialPrestamosUsersController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(historial_prestamos_users $historial_prestamos_users)
+    public function edit(HistorialPrestamoUser $historial_prestamos_users)
     {
         //
     }
@@ -50,7 +56,7 @@ class HistorialPrestamosUsersController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, historial_prestamos_users $historial_prestamos_users)
+    public function update(Request $request, HistorialPrestamoUser $historial_prestamos_users)
     {
         //
     }
@@ -58,7 +64,7 @@ class HistorialPrestamosUsersController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(historial_prestamos_users $historial_prestamos_users)
+    public function destroy(HistorialPrestamoUser $historial_prestamos_users)
     {
         //
     }

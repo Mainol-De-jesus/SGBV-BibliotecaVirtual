@@ -19,10 +19,13 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+    'name',
+    'email',
+    'password',
+    'tipo_usuario',
+    'docente_id',
+    'estudiante_id',
+];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -46,4 +49,16 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+
+    public function estudiante()
+        {
+            return $this->belongsTo(Estudiante::class);
+        }
+
+public function docente()
+        {
+            return $this->belongsTo(Docente::class);
+        }
+
 }

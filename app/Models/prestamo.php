@@ -56,5 +56,7 @@ class Prestamo extends Model
     {
         return $this->hasMany(HistorialPrestamoUser::class, 'prestamo_id');
     }
+
+
 }
 

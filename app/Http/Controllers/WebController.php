@@ -11,6 +11,6 @@ class WebController extends Controller
         // Recuperar todos los recursos o solo los más recientes
         $recursos = Recurso::latest()->take(10)->get();
 
-        return view('welcome', compact('recursos'));
+        return view('home', compact('recursos'));
     }
 }

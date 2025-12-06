@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\historial_prestamos_generales;
+use App\Models\HistorialPrestamoGeneral;
 use Illuminate\Http\Request;
 
 class HistorialPrestamosGeneralesController extends Controller
@@ -34,7 +34,7 @@ class HistorialPrestamosGeneralesController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(historial_prestamos_generales $historial_prestamos_generales)
+    public function show(HistorialPrestamoGeneral $historial_prestamos_generales)
     {
         //
     }
@@ -42,7 +42,7 @@ class HistorialPrestamosGeneralesController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(historial_prestamos_generales $historial_prestamos_generales)
+    public function edit(HistorialPrestamoGeneral $historial_prestamos_generales)
     {
         //
     }
@@ -50,7 +50,7 @@ class HistorialPrestamosGeneralesController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, historial_prestamos_generales $historial_prestamos_generales)
+    public function update(Request $request, HistorialPrestamoGeneral $historial_prestamos_generales)
     {
         //
     }
@@ -58,7 +58,7 @@ class HistorialPrestamosGeneralesController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(historial_prestamos_generales $historial_prestamos_generales)
+    public function destroy(HistorialPrestamoGeneral $historial_prestamos_generales)
     {
         //
     }

@@ -13,6 +13,7 @@ class HistorialPrestamoUser extends Model
 
     protected $fillable = [
         'prestamo_id',
+        'user_id',
         'accion',
     ];
 
@@ -20,4 +21,10 @@ class HistorialPrestamoUser extends Model
     {
         return $this->belongsTo(Prestamo::class);
     }
+
+    public function user()
+{
+    return $this->belongsTo(User::class);
+}
+
 }
